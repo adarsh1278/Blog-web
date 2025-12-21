@@ -8,6 +8,8 @@ import serviceAccountKey from "./react-js-blog-website-yt-firebase-adminsdk-qmx1
 import { getAuth } from "firebase-admin/auth";
 import User from './Schema/User.js';
 import { formatDatatoSend, generateUsername } from './controllers/authController.js';
+import { v2 as cloudinary } from 'cloudinary';
+import multer from 'multer';
 
 const server = express();
 let PORT = 3000;
@@ -30,6 +32,41 @@ mongoose.connect(process.env.DB_LOCATION, {
 .catch((err) => {
     console.log(err);
 })
+
+cloudinary.config({
+    cloud_name: 'dw3inwuff',
+    api_key: '557271588467278',
+    api_secret: '247HtSf2I-Ht6fvBxxrmng5SIvI'
+});
+
+const upload = multer({ storage: multer.memoryStorage() });
+
+server.post('/upload-image', upload.single('image'), async (req, res) => {
+    try {
+        if (!req.file) {
+            return res.status(400).json({ error: 'No image file provided' });
+        }
+
+        const result = await new Promise((resolve, reject) => {
+            const uploadStream = cloudinary.uploader.upload_stream(
+                {
+                    folder: 'blog_images',
+                },
+                (error, result) => {
+                    if (error) reject(error);
+                    else resolve(result);
+                }
+            );
+            uploadStream.end(req.file.buffer);
+        });
+
+        return res.status(200).json({ url: result.secure_url });
+
+    } catch (error) {
+        console.error(error);
+        return res.status(500).json({ error: 'Image upload failed' });
+    }
+});
 
 server.use('/', authRoutes);
 

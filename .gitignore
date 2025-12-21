@@ -43,3 +43,4 @@ coverage/
 
 # Firebase
 .firebase/
+*-firebase-adminsdk-*.json
