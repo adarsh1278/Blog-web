@@ -1368,3 +1368,220 @@ hr {
 .user-nav-signout i {
     font-size: 1.1rem;
 }
+
+/* ========================================
+   HOME PAGE / LANDING PAGE STYLES
+   ======================================== */
+
+.home-hero {
+    min-height: calc(100vh - 72px);
+    background: linear-gradient(180deg, #FFFBF0 0%, #FFFFFF 100%);
+    padding: 60px 5vw;
+}
+
+/* Hero Content */
+.hero-content {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 40px 0 60px;
+}
+
+.hero-badge {
+    display: inline-block;
+    background: linear-gradient(135deg, #FFF8E7 0%, #FFE4B5 100%);
+    padding: 8px 20px;
+    border-radius: 50px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #FF8A00;
+    margin-bottom: 24px;
+    border: 1px solid #FFD700;
+}
+
+.hero-title {
+    font-family: 'Gelasio', serif;
+    font-size: 3.5rem;
+    font-weight: 700;
+    color: #1A1A1A;
+    line-height: 1.2;
+    margin-bottom: 20px;
+}
+
+@media (max-width: 768px) {
+    .hero-title {
+        font-size: 2.5rem;
+    }
+}
+
+.hero-brand {
+    background: linear-gradient(135deg, #FFB800 0%, #FF8A00 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.hero-subtitle {
+    font-size: 1.2rem;
+    color: #6B7280;
+    line-height: 1.7;
+    max-width: 600px;
+    margin: 0 auto 32px;
+}
+
+.hero-cta {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.hero-btn-primary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 32px;
+    background: linear-gradient(135deg, #FFB800 0%, #FF8A00 100%);
+    color: white;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    box-shadow: 0 4px 16px rgba(255, 138, 0, 0.3);
+}
+
+.hero-btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 24px rgba(255, 138, 0, 0.4);
+}
+
+.hero-btn-secondary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 32px;
+    background: white;
+    color: #1A1A1A;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: all 0.2s ease;
+    border: 1px solid #E5E7EB;
+}
+
+.hero-btn-secondary:hover {
+    background: #F9FAFB;
+    border-color: #D1D5DB;
+}
+
+/* Features Section */
+.features-section {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 0;
+}
+
+.features-title {
+    font-family: 'Gelasio', serif;
+    font-size: 2rem;
+    font-weight: 600;
+    color: #1A1A1A;
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.features-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 24px;
+}
+
+.feature-card {
+    background: white;
+    padding: 32px;
+    border-radius: 16px;
+    border: 1px solid #F3F4F6;
+    transition: all 0.2s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+    border-color: #FFB800;
+}
+
+.feature-icon {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #FFF8E7 0%, #FFE4B5 100%);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+}
+
+.feature-icon i {
+    font-size: 1.5rem;
+    color: #FF8A00;
+}
+
+.feature-card h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1A1A1A;
+    margin-bottom: 12px;
+}
+
+.feature-card p {
+    font-size: 0.95rem;
+    color: #6B7280;
+    line-height: 1.6;
+}
+
+/* Stats Section */
+.stats-section {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    padding: 48px 0;
+    flex-wrap: wrap;
+}
+
+.stat-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+.stat-number {
+    font-size: 2.5rem;
+}
+
+.stat-label {
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+/* Home Footer */
+.home-footer {
+    text-align: center;
+    padding: 40px 0;
+    border-top: 1px solid #F3F4F6;
+    margin-top: 40px;
+}
+
+.home-footer p {
+    color: #6B7280;
+    font-size: 0.95rem;
+    margin-bottom: 8px;
+}
+
+.footer-tech {
+    font-size: 0.85rem !important;
+    color: #9CA3AF !important;
+}
