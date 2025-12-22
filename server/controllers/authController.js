@@ -2,6 +2,10 @@ import User from "../Schema/User.js";
 import bcrypt from 'bcrypt';
 import { nanoid } from 'nanoid';
 import jwt from 'jsonwebtoken';
+import { asyncHandler } from '../utils/asyncHandler.js';
+import { ApiError } from '../utils/ApiError.js';
+import { ApiResponse } from '../utils/ApiResponse.js';
+import { getAuth } from "firebase-admin/auth";
 
 let emailRegex = /^\w+([\.-]?\w+)*@\w+([\.-]?\w+)*(\.\w{2,3})+$/; // regex for email
 let passwordRegex = /^(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{6,20}$/; // regex for password
@@ -27,72 +31,92 @@ export const generateUsername = async (email) => {
     return username;
 }
 
-export const signup = (req, res) => {
-    let { fullname, email, password } = req.body;
-console.log(req.body)
+// @desc    Register a new user
+// @route   POST /api/signup
+// @access  Public
+export const signup = asyncHandler(async (req, res) => {
+    const { fullname, email, password } = req.body;
+
     if (!fullname || fullname.length < 3) {
-        return res.status(403).json({ "error": "Fullname must be at least 3 letters long" })
+        throw new ApiError(403, "Fullname must be at least 3 letters long");
     }
     if (!email || !email.length) {
-        return res.status(403).json({ "error": "Enter Email" })
+        throw new ApiError(403, "Enter Email");
     }
     if (!emailRegex.test(email)) {
-        return res.status(403).json({ "error": "Email is invalid" })
+        throw new ApiError(403, "Email is invalid");
     }
     if (!password || !passwordRegex.test(password)) {
-        return res.status(403).json({ "error": "Password should be 6 to 20 characters long with a numeric, 1 lowercase and 1 uppercase letters" })
+        throw new ApiError(403, "Password should be 6 to 20 characters long with a numeric, 1 lowercase and 1 uppercase letters");
     }
 
-    bcrypt.hash(password, 10, async (err, hashed_password) => {
+    const hashed_password = await bcrypt.hash(password, 10);
+    const username = await generateUsername(email);
 
-        let username = await generateUsername(email);
+    const user = new User({
+        personal_info: { fullname, email, password: hashed_password, username }
+    });
 
-        let user = new User({
-            personal_info: { fullname, email, password: hashed_password, username }
-        })
+    const savedUser = await user.save();
 
-        user.save().then((u) => {
-            return res.status(200).json(formatDatatoSend(u))
-        })
-            .catch(err => {
+    return res.status(200).json(formatDatatoSend(savedUser));
+});
 
-                if (err.code == 11000) {
-                    return res.status(500).json({ "error": "Email already exists" })
-                }
-                return res.status(500).json({ "error": err.message })
-            })
+// @desc    Login user
+// @route   POST /api/signin
+// @access  Public
+export const signin = asyncHandler(async (req, res) => {
+    const { email, password } = req.body;
 
-    })
-}
+    const user = await User.findOne({ "personal_info.email": email });
 
-export const signin = (req, res) => {
-    let { email, password } = req.body;
+    if (!user) {
+        throw new ApiError(403, "Email not found");
+    }
 
-    User.findOne({ "personal_info.email": email })
-        .then((user) => {
-            if (!user) {
-                return res.status(403).json({ "error": "Email not found" });
-            }
+    if (user.google_auth) {
+        throw new ApiError(403, "Account was created using google. Try logging in with google.");
+    }
 
-            if(!user.google_auth){
-                bcrypt.compare(password, user.personal_info.password, (err, result) => {
-                    if (err) {
-                        return res.status(403).json({ "error": "Error occured while login please try again" });
-                    }
+    const isMatch = await bcrypt.compare(password, user.personal_info.password);
+
+    if (!isMatch) {
+        throw new ApiError(403, "Incorrect password");
+    }
+
+    return res.status(200).json(formatDatatoSend(user));
+});
+
+// @desc    Google OAuth login/signup
+// @route   POST /api/google-auth
+// @access  Public
+export const googleAuth = asyncHandler(async (req, res) => {
+    const { access_token } = req.body;
+
+    const decodedUser = await getAuth().verifyIdToken(access_token);
     
-                    if (!result) {
-                        return res.status(403).json({ "error": "Incorrect password" })
-                    } else {
-                        return res.status(200).json(formatDatatoSend(user))
-                    }
-                })
-            } else {
-                return res.status(403).json({ "error": "Account was created using google. Try logging in with google." })
-            }
+    let { email, name, picture } = decodedUser;
+    picture = picture.replace("s96-c", "s384-c");
 
-        })
-        .catch(err => {
-            console.log(err.message);
-            return res.status(500).json({ "error": err.message })
-        })
-}
+    let user = await User.findOne({ "personal_info.email": email })
+        .select("personal_info.fullname personal_info.username personal_info.profile_img google_auth");
+
+    if (user) {
+        // Login
+        if (!user.google_auth) {
+            throw new ApiError(403, "This email was signed up without google. Please log in with password to access the account");
+        }
+    } else {
+        // Sign up
+        const username = await generateUsername(email);
+
+        user = new User({
+            personal_info: { fullname: name, email, profile_img: picture, username },
+            google_auth: true
+        });
+
+        await user.save();
+    }
+
+    return res.status(200).json(formatDatatoSend(user));
+});

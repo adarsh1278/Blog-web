@@ -2,120 +2,87 @@ import express from 'express';
 import mongoose from 'mongoose';
 import 'dotenv/config';
 import cors from 'cors';
-import authRoutes from './routes/authRoutes.js';
 import admin from "firebase-admin";
 import serviceAccountKey from "./react-js-blog-website-yt-firebase-adminsdk-qmx1b-59ebae4882.json" with { type: "json" };
-import { getAuth } from "firebase-admin/auth";
-import User from './Schema/User.js';
-import { formatDatatoSend, generateUsername } from './controllers/authController.js';
-import { v2 as cloudinary } from 'cloudinary';
-import multer from 'multer';
+
+// Route imports
+import authRoutes from './routes/authRoutes.js';
+import uploadRoutes from './routes/uploadRoutes.js';
+import blogRoutes from './routes/blogRoutes.js';
 
 const server = express();
-let PORT = 3000;
+const PORT = 3000;
 
+// Firebase Admin initialization
 admin.initializeApp({
     credential: admin.credential.cert(serviceAccountKey)
-})
+});
 
+// Middleware
 server.use(express.json());
+
+// CORS Configuration - Allow multiple origins
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:5137',
+    'http://localhost:3000',
+    'https://blog-web-black-nine.vercel.app'
+];
+
 server.use(cors({
-    origin: 'http://localhost:5173'
+    origin: function (origin, callback) {
+        // Allow requests with no origin (like mobile apps or curl requests)
+        if (!origin) return callback(null, true);
+        
+        if (allowedOrigins.indexOf(origin) !== -1) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    credentials: true,
+    methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+    allowedHeaders: ['Content-Type', 'Authorization']
 }));
 
+// Database connection
 mongoose.connect(process.env.DB_LOCATION, {
     autoIndex: true
 })
 .then(() => {
-    console.log("DB Connected");
+    console.log("✅ Database Connected Successfully");
 })
 .catch((err) => {
-    console.log(err);
-})
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET
+    console.error("❌ Database Connection Error:", err);
 });
 
-const upload = multer({ storage: multer.memoryStorage() });
+// Routes
+server.use('/api', authRoutes);
+server.use('/api', uploadRoutes);
+server.use('/api', blogRoutes);
 
-server.post('/upload-image', upload.single('image'), async (req, res) => {
-    try {
-        if (!req.file) {
-            return res.status(400).json({ error: 'No image file provided' });
-        }
-
-        const result = await new Promise((resolve, reject) => {
-            const uploadStream = cloudinary.uploader.upload_stream(
-                {
-                    folder: 'blog_images',
-                },
-                (error, result) => {
-                    if (error) reject(error);
-                    else resolve(result);
-                }
-            );
-            uploadStream.end(req.file.buffer);
-        });
-
-        return res.status(200).json({ url: result.secure_url });
-
-    } catch (error) {
-        console.error(error);
-        return res.status(500).json({ error: 'Image upload failed' });
-    }
+// Health check route
+server.get('/health', (req, res) => {
+    res.status(200).json({ status: 'OK', message: 'Server is running' });
 });
 
-server.use('/', authRoutes);
+// Global Error Handler
+server.use((err, req, res, next) => {
+    const statusCode = err.statusCode || 500;
+    const message = err.message || "Something went wrong";
+    
+    return res.status(statusCode).json({
+        success: false,
+        error: message,
+        ...(process.env.NODE_ENV === 'development' && { stack: err.stack })
+    });
+});
 
-server.post("/google-auth", async (req, res) => {
-
-    let { access_token } = req.body;
-
-    getAuth()
-    .verifyIdToken(access_token)
-    .then(async (decodedUser) => {
-        
-        let { email, name, picture } = decodedUser;
-
-        picture = picture.replace("s96-c", "s384-c");
-
-        let user = await User.findOne({"personal_info.email": email}).select("personal_info.fullname personal_info.username personal_info.profile_img google_auth").catch(err => {
-            return res.status(500).json({"error": err.message})
-        })
-
-        if(user) { // login
-            if(!user.google_auth){
-                return res.status(403).json({"error": "This email was signed up without google. Please log in with password to access the account"})
-            }
-        }
-        else { // sign up
-            let username = await generateUsername(email);
-
-            user = new User({
-                personal_info: { fullname: name, email, profile_img: picture, username },
-                google_auth: true
-            })
-
-            await user.save().then((u) => {
-                user = u;
-            })
-            .catch(err => {
-                return res.status(500).json({ "error": err.message })
-            })
-        }
-
-        return res.status(200).json(formatDatatoSend(user))
-
-    })
-    .catch(err => {
-        return res.status(500).json({ "error": "Failed to authenticate you with google. Try with some other google account" })
-    })
-
-})
+// 404 Handler
+server.use((req, res) => {
+    res.status(404).json({ error: "Route not found" });
+});
 
 server.listen(PORT, () => {
-    console.log('listening on port -> ' + PORT);
-})
+    console.log(`🚀 Server running on port ${PORT}`);
+});

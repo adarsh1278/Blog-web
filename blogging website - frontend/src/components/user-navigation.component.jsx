@@ -19,33 +19,49 @@ const UserNavigationPanel = () => {
             className="absolute right-0 z-50"
             transition={{ duration: 0.2 }}
         >
-            <div className="bg-white absolute right-0 border border-grey w-60 overflow-hidden duration-200">
-                <Link to="/editor" className="flex gap-2 link md:hidden pl-8 py-4">
-                    <i className="fi fi-rr-file-edit"></i>
-                    <p>Write</p>
+            <div className="user-nav-dropdown">
+                {/* User Info Header */}
+                <div className="user-nav-header">
+                    <div className="user-nav-avatar">
+                        {username?.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="user-nav-info">
+                        <p className="user-nav-name">@{username}</p>
+                        <p className="user-nav-label">Writer</p>
+                    </div>
+                </div>
+
+                <div className="user-nav-divider"></div>
+
+                {/* Write - Mobile Only */}
+                <Link to="/editor" className="user-nav-item md:hidden">
+                    <i className="fi fi-rr-edit"></i>
+                    <span>Write a story</span>
                 </Link>
 
-                <Link to={`/user/${username}`} className="link pl-8 py-4">
-                    Profile
+                {/* Navigation Links */}
+                <Link to={`/user/${username}`} className="user-nav-item">
+                    <i className="fi fi-rr-user"></i>
+                    <span>Profile</span>
                 </Link>
 
-                <Link to="/dashboard/blogs" className="link pl-8 py-4">
-                    Dashboard
+                <Link to="/dashboard/blogs" className="user-nav-item">
+                    <i className="fi fi-rr-chart-pie-alt"></i>
+                    <span>Dashboard</span>
                 </Link>
 
-                <Link to="/settings/edit-profile" className="link pl-8 py-4">
-                    Settings
+                <Link to="/settings/edit-profile" className="user-nav-item">
+                    <i className="fi fi-rr-settings"></i>
+                    <span>Settings</span>
                 </Link>
 
-                <span className="absolute border-t border-grey w-[100%]"></span>
+                <div className="user-nav-divider"></div>
 
-                <button className="text-left p-4 hover:bg-grey w-full pl-8 py-4"
-                    onClick={signOutUser}
-                >
-                    <h1 className="font-bold text-xl mg-1">Sign Out</h1>
-                    <p className="text-dark-grey">@{username}</p>
+                {/* Sign Out */}
+                <button className="user-nav-signout" onClick={signOutUser}>
+                    <i className="fi fi-rr-sign-out-alt"></i>
+                    <span>Sign Out</span>
                 </button>
-
             </div>
         </AnimationWrapper>
     )
