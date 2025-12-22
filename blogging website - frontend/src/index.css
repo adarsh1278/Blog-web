@@ -124,3 +124,143 @@
 .cdx-settings-button[data-tune='stretched'] {
   display: none;
 }
+/* EditorJS Styling */
+.ce-block__content {
+    max-width: 900px;
+    margin: 0 auto;
+}
+
+.ce-toolbar__content {
+    max-width: 900px;
+}
+
+.ce-header {
+    font-family: 'Gelasio', serif;
+    font-weight: 700;
+    margin-bottom: 0.5em;
+}
+
+h2.ce-header {
+    font-size: 2rem;
+}
+
+h3.ce-header {
+    font-size: 1.5rem;
+}
+
+.ce-paragraph {
+    font-family: 'Gelasio', serif;
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: #242424;
+}
+
+.cdx-list__item {
+    font-family: 'Gelasio', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+.ce-delimiter {
+    margin: 2em auto;
+    height: 2px;
+    background-color: #F3F3F3;
+    width: 50%;
+    border: none;
+}
+
+.image-tool__image-picture {
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.cdx-quote {
+    background: #F9F9F9;
+    border-left: 4px solid #242424;
+    padding: 1rem 1.5rem;
+    border-radius: 4px;
+    font-style: italic;
+}
+
+.cdx-quote__text {
+    font-family: 'Gelasio', serif;
+    font-size: 1.1rem;
+    line-height: 1.6;
+}
+
+.cdx-quote__caption {
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    color: #6B6B6B;
+}
+
+.inline-code {
+    background: #F3F3F3;
+    padding: 2px 6px;
+    border-radius: 4px;
+    font-family: monospace;
+    color: #E91E63;
+}
+
+
+/* Modern EditorJS UI Overrides */
+.ce-toolbar__plus, .ce-toolbar__settings-btn {
+    background-color: #F3F3F3;
+    border-radius: 50%;
+    color: #242424;
+    transition: all 0.3s ease;
+}
+
+.ce-toolbar__plus:hover, .ce-toolbar__settings-btn:hover {
+    background-color: #242424;
+    color: #FFF;
+}
+
+.ce-popover {
+    border-radius: 12px;
+    border: 1px solid #F3F3F3;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+}
+
+.ce-popover__item:hover {
+    background-color: #F9F9F9;
+}
+
+.ce-popover__item-icon {
+    background-color: #FFF;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.ce-inline-toolbar {
+    border-radius: 8px;
+    border: 1px solid #F3F3F3;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.08);
+}
+
+.ce-inline-tool:hover {
+    background-color: #F3F3F3;
+}
+
+.ce-inline-tool--active {
+    color: #8B46FF;
+}
+
+/* Custom Scrollbar for Editor */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #F3F3F3;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #D1D1D1;
+}
+
