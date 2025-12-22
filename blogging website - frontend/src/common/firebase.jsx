@@ -37,5 +37,3 @@ export const authWithGoogle = async () => {
 
     return user;
 }
-
-export { authWithGoogle };
