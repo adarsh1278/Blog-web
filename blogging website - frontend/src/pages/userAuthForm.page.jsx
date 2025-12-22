@@ -40,8 +40,8 @@ const UserAuthForm = ({ type }) => {
             }
         })
             .catch(err => {
-                toast.error('trouble login with google');
-                return console.log(err)
+                toast.error('Trouble logging in with Google');
+                console.log(err)
             })
     }
 
