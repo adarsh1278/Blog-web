@@ -68,11 +68,11 @@ const ProfilePage = () => {
                             <div className="profile-card-header">
                                 <img src={profile_img} alt={fullname} className="profile-card-avatar" />
                             </div>
-                            
+
                             <div className="profile-card-body">
                                 <h1 className="profile-card-name">{fullname}</h1>
                                 <p className="profile-card-username">@{profile_username}</p>
-                                
+
                                 {bio && (
                                     <p className="profile-card-bio">{bio}</p>
                                 )}

@@ -23,12 +23,12 @@ const BlogEditor = () => {
         if (!content || (Array.isArray(content) && content.length === 0)) {
             return { blocks: [] };
         }
-        
+
         // If content is already in EditorJS format { blocks: [...] }
         if (content && typeof content === 'object' && !Array.isArray(content) && content.blocks) {
             return content;
         }
-        
+
         // If content is an array of blocks
         if (Array.isArray(content)) {
             // Check if it's array of block objects
@@ -38,7 +38,7 @@ const BlogEditor = () => {
             // It might be the full editorjs output stored as array
             return { blocks: content };
         }
-        
+
         return { blocks: [] };
     };
 

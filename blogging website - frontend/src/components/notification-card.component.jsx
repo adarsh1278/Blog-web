@@ -73,8 +73,8 @@ const NotificationCard = ({ data, index, notificationState }) => {
                     </Link>
                     <span className="notification-action">
                         {type === "like" ? "liked your blog" :
-                         type === "comment" ? "commented on" :
-                         "replied on"}
+                            type === "comment" ? "commented on" :
+                                "replied on"}
                     </span>
                     <span className="notification-time">{getRelativeTime(createdAt)}</span>
                 </div>

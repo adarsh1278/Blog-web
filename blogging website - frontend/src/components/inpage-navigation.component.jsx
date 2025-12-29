@@ -6,7 +6,7 @@ export let activeTabRef;
 const InPageNavigation = ({ routes, defaultHidden = [], defaultActiveIndex = 0, children }) => {
 
     const [inPageNavIndex, setInPageNavIndex] = useState(defaultActiveIndex);
-    
+
     activeTabLineRef = useRef();
     activeTabRef = useRef();
 
@@ -20,20 +20,20 @@ const InPageNavigation = ({ routes, defaultHidden = [], defaultActiveIndex = 0, 
                 {
                     routes.map((route, i) => {
                         return (
-                            <button 
+                            <button
                                 ref={i === defaultActiveIndex ? activeTabRef : null}
-                                key={i} 
+                                key={i}
                                 className={`tab-btn ${inPageNavIndex === i ? "active" : ""}${defaultHidden.includes(route) ? " md:hidden" : ""}`}
                                 onClick={(e) => { changePageState(e.target, i) }}
                             >
-                                { route }
+                                {route}
                             </button>
                         )
                     })
                 }
             </div>
 
-            { Array.isArray(children) ? children[inPageNavIndex] : children }
+            {Array.isArray(children) ? children[inPageNavIndex] : children}
         </>
     )
 }

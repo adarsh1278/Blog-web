@@ -37,24 +37,24 @@ const Editor = () => {
         axios.get(import.meta.env.VITE_SERVER_DOMAIN + "/api/blog/" + blog_id, {
             params: { mode: 'edit' }
         })
-        .then(({ data }) => {
-            const blogData = data.data || data;
-            setBlog(blogData);
-            setLoading(false);
-        })
-        .catch(err => {
-            console.log(err);
-            setBlog(blogStructure);
-            setLoading(false);
-        });
+            .then(({ data }) => {
+                const blogData = data.data || data;
+                setBlog(blogData);
+                setLoading(false);
+            })
+            .catch(err => {
+                console.log(err);
+                setBlog(blogStructure);
+                setLoading(false);
+            });
     }, [blog_id]);
 
     return (
         <EditorContext.Provider value={{ blog, setBlog, editorState, setEditorState, textEditor, setTextEditor }}>
             {
                 access_token === null ? <Navigate to="/signin" />
-                : loading ? <Loader />
-                : editorState === "editor" ? <BlogEditor /> : <PublishForm />
+                    : loading ? <Loader />
+                        : editorState === "editor" ? <BlogEditor /> : <PublishForm />
             }
         </EditorContext.Provider>
     )

@@ -40,19 +40,19 @@ const App = () => {
                     <Route path="search/:query" element={<SearchPage />} />
                     <Route path="user/:id" element={<ProfilePage />} />
                     <Route path="blog/:blog_id" element={<BlogPage />} />
-                    
+
                     {/* Dashboard Routes */}
                     <Route path="dashboard" element={<SideNav />}>
                         <Route path="blogs" element={<ManageBlogs />} />
                         <Route path="notifications" element={<Notifications />} />
                     </Route>
-                    
+
                     {/* Settings Routes */}
                     <Route path="settings" element={<SideNav />}>
                         <Route path="edit-profile" element={<EditProfile />} />
                         <Route path="change-password" element={<ChangePassword />} />
                     </Route>
-                    
+
                     <Route path="*" element={<PageNotFound />} />
                 </Route>
             </Routes>
