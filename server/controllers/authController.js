@@ -120,3 +120,82 @@ export const googleAuth = asyncHandler(async (req, res) => {
 
     return res.status(200).json(formatDatatoSend(user));
 });
+
+// @desc    Update user profile
+// @route   POST /api/update-profile
+// @access  Private
+export const updateProfile = asyncHandler(async (req, res) => {
+    const { username, bio, social_links, profile_img } = req.body;
+
+    if (username.length < 3) {
+        throw new ApiError(403, "Username must be at least 3 characters");
+    }
+
+    if (bio && bio.length > 200) {
+        throw new ApiError(403, "Bio must be under 200 characters");
+    }
+
+    const socialLinksArr = Object.keys(social_links || {});
+    for (let i = 0; i < socialLinksArr.length; i++) {
+        if (social_links[socialLinksArr[i]].length) {
+            const hostname = new URL(social_links[socialLinksArr[i]]).hostname;
+            if (!hostname.includes(socialLinksArr[i]) && socialLinksArr[i] !== "website") {
+                throw new ApiError(403, `${socialLinksArr[i]} link is invalid`);
+            }
+        }
+    }
+
+    const updateObj = {
+        "personal_info.username": username,
+        "personal_info.bio": bio,
+        social_links
+    };
+
+    if (profile_img) {
+        updateObj["personal_info.profile_img"] = profile_img;
+    }
+
+    const user = await User.findOneAndUpdate(
+        { _id: req.user },
+        updateObj,
+        { runValidators: true, new: true }
+    );
+
+    return res.status(200).json(
+        new ApiResponse(200, { username: user.personal_info.username }, "Profile updated successfully")
+    );
+});
+
+// @desc    Change password
+// @route   POST /api/change-password
+// @access  Private
+export const changePassword = asyncHandler(async (req, res) => {
+    const { currentPassword, newPassword } = req.body;
+
+    if (!passwordRegex.test(newPassword)) {
+        throw new ApiError(403, "Password should be 6 to 20 characters long with a numeric, 1 lowercase and 1 uppercase letters");
+    }
+
+    const user = await User.findOne({ _id: req.user });
+
+    if (user.google_auth) {
+        throw new ApiError(403, "You can't change password because you logged in through Google");
+    }
+
+    const isMatch = await bcrypt.compare(currentPassword, user.personal_info.password);
+
+    if (!isMatch) {
+        throw new ApiError(403, "Current password is incorrect");
+    }
+
+    const hashed_password = await bcrypt.hash(newPassword, 10);
+
+    await User.findOneAndUpdate(
+        { _id: req.user },
+        { "personal_info.password": hashed_password }
+    );
+
+    return res.status(200).json(
+        new ApiResponse(200, null, "Password changed successfully")
+    );
+});

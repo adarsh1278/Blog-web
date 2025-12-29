@@ -4,10 +4,11 @@ import { EditorContext } from "../pages/editor.pages";
 import Tag from "./tags.component";
 import { Toaster, toast } from "react-hot-toast";
 import { UserContext } from "../App";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import axios from "axios";
 
 const PublishForm = () => {
+    const { blog_id } = useParams();
 
     let characterLimit = 200;
     let tagLimit = 10;
@@ -67,7 +68,7 @@ const PublishForm = () => {
             return toast.error("Enter at least 1 tag to help rank your blog");
         }
 
-        let loadingToast = toast.loading("Publishing...");
+        let loadingToast = toast.loading(blog_id ? "Updating..." : "Publishing...");
         e.target.classList.add('disable');
 
         let blogObj = {
@@ -79,6 +80,11 @@ const PublishForm = () => {
             draft: false
         };
 
+        // Include blog_id for updates
+        if (blog_id) {
+            blogObj.id = blog_id;
+        }
+
         axios.post(import.meta.env.VITE_SERVER_DOMAIN + "/api/create-blog", blogObj, {
             headers: {
                 'Authorization': `Bearer ${access_token}`
@@ -87,16 +93,16 @@ const PublishForm = () => {
             .then(() => {
                 e.target.classList.remove('disable');
                 toast.dismiss(loadingToast);
-                toast.success("Published! 🎉");
+                toast.success(blog_id ? "Updated! ✨" : "Published! 🎉");
 
                 setTimeout(() => {
-                    navigate("/");
+                    navigate("/dashboard/blogs");
                 }, 500);
             })
             .catch(({ response }) => {
                 e.target.classList.remove('disable');
                 toast.dismiss(loadingToast);
-                return toast.error(response.data.error);
+                return toast.error(response?.data?.error || "Something went wrong");
             });
     }
 
@@ -121,6 +127,11 @@ const PublishForm = () => {
             draft: true
         };
 
+        // Include blog_id for updates
+        if (blog_id) {
+            blogObj.id = blog_id;
+        }
+
         axios.post(import.meta.env.VITE_SERVER_DOMAIN + "/api/create-blog", blogObj, {
             headers: {
                 'Authorization': `Bearer ${access_token}`
@@ -132,13 +143,13 @@ const PublishForm = () => {
                 toast.success("Draft Saved! 📝");
 
                 setTimeout(() => {
-                    navigate("/");
+                    navigate("/dashboard/blogs?tab=draft");
                 }, 500);
             })
             .catch(({ response }) => {
                 e.target.classList.remove('disable');
                 toast.dismiss(loadingToast);
-                return toast.error(response.data.error);
+                return toast.error(response?.data?.error || "Something went wrong");
             });
     }
 

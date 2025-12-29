@@ -1,8 +1,10 @@
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import { UserContext } from "../App";
-import { Navigate } from "react-router-dom";
+import { Navigate, useParams } from "react-router-dom";
 import BlogEditor from "../components/blog-editor.component";
 import PublishForm from "../components/publish-form.component";
+import Loader from "../components/loader.component";
+import axios from "axios";
 
 const blogStructure = {
     title: '',
@@ -16,18 +18,43 @@ const blogStructure = {
 export const EditorContext = createContext({});
 
 const Editor = () => {
+    const { blog_id } = useParams();
 
-    const [blog, setBlog] = useState(blogStructure)
+    const [blog, setBlog] = useState(blogStructure);
     const [editorState, setEditorState] = useState("editor");
     const [textEditor, setTextEditor] = useState({ isReady: false });
+    const [loading, setLoading] = useState(true);
 
-    let { userAuth: { access_token } } = useContext(UserContext)
+    const { userAuth: { access_token } } = useContext(UserContext);
+
+    useEffect(() => {
+        if (!blog_id) {
+            setLoading(false);
+            return;
+        }
+
+        // Fetch existing blog data for editing
+        axios.get(import.meta.env.VITE_SERVER_DOMAIN + "/api/blog/" + blog_id, {
+            params: { mode: 'edit' }
+        })
+        .then(({ data }) => {
+            const blogData = data.data || data;
+            setBlog(blogData);
+            setLoading(false);
+        })
+        .catch(err => {
+            console.log(err);
+            setBlog(blogStructure);
+            setLoading(false);
+        });
+    }, [blog_id]);
 
     return (
         <EditorContext.Provider value={{ blog, setBlog, editorState, setEditorState, textEditor, setTextEditor }}>
             {
                 access_token === null ? <Navigate to="/signin" />
-                    : editorState == "editor" ? <BlogEditor /> : <PublishForm />
+                : loading ? <Loader />
+                : editorState === "editor" ? <BlogEditor /> : <PublishForm />
             }
         </EditorContext.Provider>
     )

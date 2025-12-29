@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="cheeseGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#FFB800"/>
+      <stop offset="100%" style="stop-color:#FF8A00"/>
+    </linearGradient>
+  </defs>
+  <!-- Cheese wedge -->
+  <path d="M15 75 L85 75 L85 35 Q50 20 15 35 Z" fill="url(#cheeseGrad)"/>
+  <!-- Cheese holes -->
+  <circle cx="35" cy="55" r="8" fill="#FFF5E6"/>
+  <circle cx="60" cy="60" r="6" fill="#FFF5E6"/>
+  <circle cx="50" cy="45" r="5" fill="#FFF5E6"/>
+  <circle cx="72" cy="50" r="4" fill="#FFF5E6"/>
+</svg>

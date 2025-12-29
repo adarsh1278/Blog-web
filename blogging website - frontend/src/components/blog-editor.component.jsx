@@ -1,29 +1,93 @@
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import AnimationWrapper from "../common/page-animation";
 import defaultBanner from "../imgs/blog banner.png";
 import { uploadImage } from "../common/aws";
-import { useContext, useEffect, useRef } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { Toaster, toast } from "react-hot-toast";
 import { EditorContext } from "../pages/editor.pages";
 import EditorJS from "@editorjs/editorjs";
 import { tools } from "./tools.component";
 
 const BlogEditor = () => {
+    const { blog_id } = useParams();
+    const editorRef = useRef(null);
+    const isInitialized = useRef(false);
 
     let { blog, blog: { title, banner, content, tags, des }, setBlog, textEditor, setTextEditor, setEditorState } = useContext(EditorContext)
 
     let navigate = useNavigate();
 
-    useEffect(() => {
-        if (!textEditor.isReady) {
-            setTextEditor(new EditorJS({
-                holder: "textEditor",
-                data: content,
-                tools: tools,
-                placeholder: "Let's write an awesome story"
-            }))
+    // Parse content into EditorJS format
+    const parseContentForEditor = (content) => {
+        // If content is empty array or undefined
+        if (!content || (Array.isArray(content) && content.length === 0)) {
+            return { blocks: [] };
         }
-    }, [])
+        
+        // If content is already in EditorJS format { blocks: [...] }
+        if (content && typeof content === 'object' && !Array.isArray(content) && content.blocks) {
+            return content;
+        }
+        
+        // If content is an array of blocks
+        if (Array.isArray(content)) {
+            // Check if it's array of block objects
+            if (content[0] && typeof content[0] === 'object' && content[0].type) {
+                return { blocks: content };
+            }
+            // It might be the full editorjs output stored as array
+            return { blocks: content };
+        }
+        
+        return { blocks: [] };
+    };
+
+    useEffect(() => {
+        // Wait for title to be loaded if we're editing an existing blog
+        if (blog_id && !title) {
+            return;
+        }
+
+        // Prevent multiple initializations
+        if (isInitialized.current) {
+            return;
+        }
+
+        const initEditor = async () => {
+            // Cleanup any existing instance
+            if (editorRef.current) {
+                try {
+                    await editorRef.current.destroy();
+                } catch (e) {
+                    console.log("Error destroying editor:", e);
+                }
+                editorRef.current = null;
+            }
+
+            const editorData = parseContentForEditor(content);
+            console.log("Initializing editor with data:", editorData);
+
+            const editor = new EditorJS({
+                holder: "textEditor",
+                data: editorData,
+                tools: tools,
+                placeholder: "Let's write an awesome story",
+                onReady: () => {
+                    editorRef.current = editor;
+                    isInitialized.current = true;
+                }
+            });
+
+            setTextEditor(editor);
+        };
+
+        // Small delay to ensure DOM is ready
+        const timer = setTimeout(initEditor, 100);
+
+        return () => {
+            clearTimeout(timer);
+        };
+    }, [blog_id, title]);
 
     const handleBannerUpload = (e) => {
         let img = e.target.files[0];
@@ -189,6 +253,7 @@ const BlogEditor = () => {
 
                         {/* Title Input */}
                         <textarea
+                            key={blog_id || 'new'}
                             defaultValue={title}
                             placeholder="Your story title..."
                             className="editor-title-input"

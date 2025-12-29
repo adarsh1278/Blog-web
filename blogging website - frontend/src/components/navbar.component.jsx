@@ -1,12 +1,14 @@
-import { useContext, useState } from "react";
-import { Link, Outlet } from 'react-router-dom';
+import { useContext, useState, useEffect } from "react";
+import { Link, Outlet, useNavigate } from 'react-router-dom';
 import { UserContext } from "../App";
 import UserNavigationPanel from "./user-navigation.component";
+import Footer from "./footer.component";
 
 const Navbar = () => {
-
-    const [searchBoxVisibility, setSearchBoxVisibility] = useState(false)
+    const [searchBoxVisibility, setSearchBoxVisibility] = useState(false);
     const [userNavPanel, setUserNavPanel] = useState(false);
+    const [searchQuery, setSearchQuery] = useState("");
+    const navigate = useNavigate();
 
     const { userAuth, userAuth: { access_token, profile_img } } = useContext(UserContext);
 
@@ -20,6 +22,25 @@ const Navbar = () => {
         }, 200);
     }
 
+    const handleSearch = (e) => {
+        const query = e.target.value;
+        setSearchQuery(query);
+
+        if (e.keyCode === 13 && query.length) {
+            navigate(`/search/${query}`);
+            setSearchBoxVisibility(false);
+            setSearchQuery("");
+        }
+    }
+
+    const handleSearchClick = () => {
+        if (searchQuery.length) {
+            navigate(`/search/${searchQuery}`);
+            setSearchBoxVisibility(false);
+            setSearchQuery("");
+        }
+    }
+
     return (
         <>
             <nav className="navbar">
@@ -28,18 +49,53 @@ const Navbar = () => {
                     <span className="brand-name">CheeseTalk</span>
                 </Link>
 
-                <div className={"search-container " + (searchBoxVisibility ? "show" : "hide")}>
+                {/* Desktop Search - Always Visible */}
+                <div className="search-box-desktop">
+                    <i className="fi fi-rr-search search-icon"></i>
                     <input
                         type="text"
                         placeholder="Search articles..."
                         className="search-input"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={handleSearch}
                     />
+                    {searchQuery && (
+                        <button
+                            className="search-clear-btn"
+                            onClick={() => setSearchQuery("")}
+                        >
+                            <i className="fi fi-rr-cross-small"></i>
+                        </button>
+                    )}
+                </div>
+
+                {/* Mobile Search - Toggle */}
+                <div className={"search-box-mobile " + (searchBoxVisibility ? "show" : "")}>
                     <i className="fi fi-rr-search search-icon"></i>
+                    <input
+                        type="text"
+                        placeholder="Search articles..."
+                        className="search-input"
+                        value={searchQuery}
+                        onChange={(e) => setSearchQuery(e.target.value)}
+                        onKeyDown={handleSearch}
+                        autoFocus={searchBoxVisibility}
+                    />
+                    <button
+                        className="search-close-btn"
+                        onClick={() => {
+                            setSearchBoxVisibility(false);
+                            setSearchQuery("");
+                        }}
+                    >
+                        <i className="fi fi-rr-cross"></i>
+                    </button>
                 </div>
 
                 <div className="flex items-center gap-3 md:gap-5 ml-auto">
                     <button className="md:hidden nav-icon-btn"
-                        onClick={() => setSearchBoxVisibility(currentVal => !currentVal)}
+                        onClick={() => setSearchBoxVisibility(true)}
                     >
                         <i className="fi fi-rr-search text-lg"></i>
                     </button>
@@ -52,7 +108,7 @@ const Navbar = () => {
                     {
                         access_token ?
                             <>
-                                <Link to="/dashboard/notification">
+                                <Link to="/dashboard/notifications">
                                     <button className="nav-icon-btn relative">
                                         <i className="fi fi-rr-bell text-lg"></i>
                                     </button>
@@ -83,6 +139,7 @@ const Navbar = () => {
                 </div>
             </nav>
             <Outlet />
+            <Footer />
         </>
     )
 }

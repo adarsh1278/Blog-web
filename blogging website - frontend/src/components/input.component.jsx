@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-const InputBox = ({ name, type, id, value, placeholder, icon }) => {
+const InputBox = ({ name, type, id, value, placeholder, icon, disabled = false }) => {
 
     const [passwordVisible, setPasswordVisible] = useState(false);
 
@@ -14,6 +14,7 @@ const InputBox = ({ name, type, id, value, placeholder, icon }) => {
                 defaultValue={value}
                 id={id}
                 className="auth-input"
+                disabled={disabled}
             />
             {
                 type == "password" ?
