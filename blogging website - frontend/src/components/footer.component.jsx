@@ -16,13 +16,12 @@ const Footer = () => {
                     <span className="heart">❤️</span>
                     <span>by</span>
                     <a
-                        href="https://www.mousencheese.design/"
+                        href="https://www.linkedin.com/in/adarsh1278/"
                         target="_blank"
                         rel="noopener noreferrer"
                         className="footer-link"
                     >
-                        <span className="studio-icon">🐭</span>
-                        Mouse & Cheese Design Studio
+                        Adarsh
                     </a>
                 </div>
 

@@ -280,9 +280,40 @@ mern-blogging-website/
 
 ## 📸 Screenshots
 
+### 🏠 Homepage
+> Discover trending articles, explore popular topics, and find the latest stories
+
 ![Homepage](image.png)
-![Dashboard](image-1.png)
-![Editor](image-2.png)
+
+### 🔍 Search & Discovery
+> Find blogs and users instantly with powerful search functionality
+
+![Search Results](image-1.png)
+
+### 📖 Blog Reading Experience
+> Clean, distraction-free reading with beautiful typography
+
+![Blog Post](image-2.png)
+
+### 💬 Comments & Discussions
+> Engage with authors through nested comments and replies
+
+![Comments Section](image-3.png)
+
+### 🔐 Authentication
+> Beautiful sign-in experience with email and Google authentication
+
+![Sign In](image-4.png)
+
+### 👤 User Profiles
+> Showcase your work with personalized profile pages
+
+![User Profile](image-5.png)
+
+### 📊 Dashboard
+> Manage all your blogs, drafts, and settings in one place
+
+![Dashboard](image-6.png)
 
 ---
 
@@ -326,7 +357,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ---
 
 <p align="center">
-  <b>Made with ❤️ by <a href="https://www.mousencheese.design/">Mouse & Cheese Design Studio</a></b>
+  <b>Made with ❤️ by <a href="https://www.linkedin.com/in/adarsh1278/">Adarsh</a></b>
 </p>
 
 <p align="center">

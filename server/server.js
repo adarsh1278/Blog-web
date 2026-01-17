@@ -68,13 +68,35 @@ mongoose.connect(process.env.DB_LOCATION, {
     console.error("❌ Database Connection Error:", err);
 });
 
+// Public Health Check / Status endpoint (No CORS restrictions, No rate limit)
+// Use this for UptimeRobot or any monitoring service
+server.get('/status', (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.status(200).json({ 
+        status: 'ok',
+        message: 'CheeseTalk API is running',
+        timestamp: new Date().toISOString(),
+        uptime: process.uptime()
+    });
+});
+
+// Also allow OPTIONS for the status endpoint
+server.options('/status', (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
+    res.status(200).end();
+});
+
 // Routes
 server.use('/api', authRoutes);
 server.use('/api', uploadRoutes);
 server.use('/api', blogRoutes);
 
-// Health check route
+// Health check route (legacy)
 server.get('/health', (req, res) => {
+    res.setHeader('Access-Control-Allow-Origin', '*');
     res.status(200).json({ status: 'OK', message: 'Server is running' });
 });
 
