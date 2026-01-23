@@ -31,26 +31,51 @@ const fetchGeo = async (ip) => {
     const timeout = setTimeout(() => controller.abort(), 2000);
 
     try {
-        const response = await fetch(`https://ipapi.co/${ip}/json/`, { signal: controller.signal });
-        if (!response.ok) {
-            return { isLocal: false, location: null };
+        const providers = [
+            async () => {
+                const response = await fetch(`https://ipapi.co/${ip}/json/`, { signal: controller.signal });
+                if (!response.ok) return null;
+                const data = await response.json();
+                if (data?.error) return null;
+                return {
+                    country: data.country_name || data.country || "",
+                    region: data.region || "",
+                    city: data.city || "",
+                    postal: data.postal || "",
+                    latitude: data.latitude ? Number(data.latitude) : undefined,
+                    longitude: data.longitude ? Number(data.longitude) : undefined,
+                    timezone: data.timezone || "",
+                    org: data.org || "",
+                    isp: data.org || ""
+                };
+            },
+            async () => {
+                const response = await fetch(`https://ipwho.is/${ip}`, { signal: controller.signal });
+                if (!response.ok) return null;
+                const data = await response.json();
+                if (!data?.success) return null;
+                return {
+                    country: data.country || "",
+                    region: data.region || "",
+                    city: data.city || "",
+                    postal: data.postal || "",
+                    latitude: data.latitude ? Number(data.latitude) : undefined,
+                    longitude: data.longitude ? Number(data.longitude) : undefined,
+                    timezone: data.timezone || "",
+                    org: data.org || "",
+                    isp: data.isp || data.org || ""
+                };
+            }
+        ];
+
+        for (const provider of providers) {
+            const location = await provider();
+            if (location && (location.country || location.city || location.region)) {
+                return { isLocal: false, location };
+            }
         }
 
-        const data = await response.json();
-        return {
-            isLocal: false,
-            location: {
-                country: data.country_name || data.country || "",
-                region: data.region || "",
-                city: data.city || "",
-                postal: data.postal || "",
-                latitude: data.latitude ? Number(data.latitude) : undefined,
-                longitude: data.longitude ? Number(data.longitude) : undefined,
-                timezone: data.timezone || "",
-                org: data.org || "",
-                isp: data.org || ""
-            }
-        };
+        return { isLocal: false, location: null };
     } catch (err) {
         return { isLocal: false, location: null };
     } finally {

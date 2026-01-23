@@ -16,6 +16,7 @@ import EditProfile from "./pages/edit-profile.page";
 import Notifications from "./pages/notifications.page";
 import ManageBlogs from "./pages/manage-blogs.page";
 import SecretDashboard from "./pages/secret-dashboard.page";
+import VisitTracker from "./common/visit-tracker";
 
 export const UserContext = createContext({})
 
@@ -30,6 +31,7 @@ const App = () => {
 
     return (
         <UserContext.Provider value={{ userAuth, setUserAuth }}>
+            <VisitTracker />
             <Routes>
                 <Route path="/secret" element={<SecretDashboard />} />
                 <Route path="/editor" element={<Editor />} />

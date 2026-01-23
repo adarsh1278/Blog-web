@@ -14,7 +14,7 @@ const SecretDashboard = () => {
         try {
             const { data } = await axios.get(
                 import.meta.env.VITE_SERVER_DOMAIN + "/api/visitors",
-                { params: { path: "/secret", limit: 100 } }
+                { params: { limit: 200 } }
             );
 
             const payload = data?.data || {};
@@ -49,7 +49,7 @@ const SecretDashboard = () => {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-white">Secret Visitors Dashboard</h1>
-                    <p className="text-dark-grey mt-1">Route: /secret</p>
+                    <p className="text-dark-grey mt-1">All visits</p>
                 </div>
                 <button
                     className="bg-white text-black px-4 py-2 rounded-md text-sm font-semibold"
@@ -75,6 +75,7 @@ const SecretDashboard = () => {
                             <thead className="text-xs uppercase text-dark-grey">
                                 <tr>
                                     <th className="py-2 pr-4">Visited At</th>
+                                    <th className="py-2 pr-4">Path</th>
                                     <th className="py-2 pr-4">IP</th>
                                     <th className="py-2 pr-4">Location</th>
                                     <th className="py-2 pr-4">Timezone</th>
@@ -88,6 +89,7 @@ const SecretDashboard = () => {
                                         <td className="py-3 pr-4 text-dark-grey">
                                             {visit.visitedAt ? new Date(visit.visitedAt).toLocaleString() : ""}
                                         </td>
+                                        <td className="py-3 pr-4 text-dark-grey">{visit.path || "-"}</td>
                                         <td className="py-3 pr-4">{visit.ip || "-"}</td>
                                         <td className="py-3 pr-4 text-dark-grey">
                                             {visit.isLocal
