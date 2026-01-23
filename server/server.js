@@ -8,6 +8,7 @@ import admin from "firebase-admin";
 import authRoutes from './routes/authRoutes.js';
 import uploadRoutes from './routes/uploadRoutes.js';
 import blogRoutes from './routes/blogRoutes.js';
+import visitorRoutes from './routes/visitorRoutes.js';
 
 const server = express();
 const PORT = process.env.PORT || 3000;
@@ -93,6 +94,7 @@ server.options('/status', (req, res) => {
 server.use('/api', authRoutes);
 server.use('/api', uploadRoutes);
 server.use('/api', blogRoutes);
+server.use('/api', visitorRoutes);
 
 // Health check route (legacy)
 server.get('/health', (req, res) => {
