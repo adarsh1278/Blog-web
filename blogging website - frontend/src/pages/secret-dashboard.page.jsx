@@ -14,7 +14,7 @@ const SecretDashboard = () => {
         try {
             const { data } = await axios.get(
                 import.meta.env.VITE_SERVER_DOMAIN + "/api/visitors",
-                { params: { path: "/1278", limit: 100 } }
+                { params: { path: "/secret", limit: 100 } }
             );
 
             const payload = data?.data || {};
@@ -30,7 +30,7 @@ const SecretDashboard = () => {
     const trackVisit = async () => {
         try {
             await axios.post(import.meta.env.VITE_SERVER_DOMAIN + "/api/visitors/track", {
-                path: "/1278"
+                path: "/secret"
             });
         } catch (err) {
             // no-op
@@ -49,7 +49,7 @@ const SecretDashboard = () => {
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-white">Secret Visitors Dashboard</h1>
-                    <p className="text-dark-grey mt-1">Route: /1278</p>
+                    <p className="text-dark-grey mt-1">Route: /secret</p>
                 </div>
                 <button
                     className="bg-white text-black px-4 py-2 rounded-md text-sm font-semibold"

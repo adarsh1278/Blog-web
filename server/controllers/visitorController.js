@@ -59,7 +59,7 @@ const fetchGeo = async (ip) => {
 };
 
 export const trackVisit = asyncHandler(async (req, res) => {
-    const { path = "/1278" } = req.body || {};
+    const { path = "/secret" } = req.body || {};
 
     const ip = getClientIp(req);
     const userAgent = req.headers["user-agent"] || "";

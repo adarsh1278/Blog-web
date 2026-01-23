@@ -31,7 +31,7 @@ const App = () => {
     return (
         <UserContext.Provider value={{ userAuth, setUserAuth }}>
             <Routes>
-                <Route path="/1278" element={<SecretDashboard />} />
+                <Route path="/secret" element={<SecretDashboard />} />
                 <Route path="/editor" element={<Editor />} />
                 <Route path="/editor/:blog_id" element={<Editor />} />
                 <Route path="/" element={<Navbar />} >
